@@ -1,0 +1,28 @@
+/* Joueur au hasard, dans le vrai navigateur, par les vrais boutons, temps accéléré : node tools/singe.js <vitesse> <secondes> <graine> [état] */
+const J = require('./jeu.js'), fs = require('fs'); const [vit, dur, gr, etat] = [+(process.argv[2] || 30), +(process.argv[3] || 60), +(process.argv[4] || 1), process.argv[5]];
+const singe = ([vit, gr]) => {
+  let x = gr * 7919 + 1; const R = () => (x = (x * 48271) % 2147483647) / 2147483647, doigt = (b, t) => b.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', clientX: b.getBoundingClientRect().left + b.offsetWidth / 2, clientY: b.getBoundingClientRect().top + b.offsetHeight / 2 }));
+  const voit = b => b && b.isConnected && b.offsetParent !== null; window.SG = { clics: 0, cartes: {}, tenus: 0, fait: {} }; const pas = G.step; let ag = 0;
+  const tire = L => L[Math.floor(R() * L.length)]; let tenu = 0;
+  setInterval(() => {
+    const S = G.S; if (S.fini) return; if (window.STOP) return;
+    const V0 = S.act === 2 && S.a2 && (S.a2.noir || S.a2.iles) ? 3 : vit; for (let i = 0; i < V0 && !G.paused() && !U.libre; i++) pas(.05); /* environ vit fois le temps réel */
+    if (S.q.length) { const L = [...document.querySelectorAll('#voile .bf, #nuit .se-b button')].filter(voit); if (L.length) { const c = S.q[0].id, k = Math.floor(R() * L.length); if (c === 'cote') { const r = document.querySelector('#voile input'); r.value = 500 + Math.floor(R() * 61); r.dispatchEvent(new Event('input')); } L[k].click(); if (!S.q.length || S.q[0].id !== c) SG.cartes[c] = k; } return; }
+    if (S.act === 0 || (S.act === 5 && S.a5.ph === 3)) { U.inst.man && U.inst.man.pousser(.1); if (S.act) G.acts[5].turn(.05 * vit); else G.turn(2.2 * .05 * vit); }
+    if (S.a1 && S.act === 1) { if (S.a1.dam) S.a1.dam.hold = true; else if (!S.a1.reg) S.a1.van = G.clamp(S.a1.van + (R() - .45) * .1, 0, 1); const P = S.a1.phase; if (P && !S.pr.coupleur && R() < .1) { const b = document.querySelector('.phw .ins-bt'); if (b) doigt(b, 'pointerdown'); } }
+    const a = S.a2; if (S.act === 2 && a) { const dt = .05 * vit; if (a.noir) { const n = a.noir; if (n.ph >= 2) { ag++; const need = (n.load * Math.pow(n.f / 50, 1.6) + .06 * n.cap) / n.cap; n.V = G.clamp(need + (50 - n.f) * (n.ph === 2 && n.f < 45 ? .03 : .06), 0, 1); if (ag % 4 === 0 && Math.abs(n.f - 50) < .4 && !n.venir.length) { const b = document.querySelector('.cr-r .bt:not(.off)'); if (b) { doigt(b, 'pointerdown'); doigt(b, 'pointerup'); } } if (G.noir.estPret(n) && !G.noir.voisins(n).length) { n.phi = 0; G.noir.coupler(); } } return; }
+      if (a.iles) { const n = a.iles; if (n.ph === 1) { if (n.fw < 49.95) G.iles.action('del', .2); if (n.fw > 50.05) G.iles.action('rea', .2); if (n.fe > 50.05) G.iles.action('bri', .2); if (n.fe < 49.95) G.iles.action('lib', .2); if (R() < .1) { n.phi = n.phi2 = 0; G.iles.coupler(); } } return; }
+      if (R() < .05) { const r = document.getElementById('cv').getBoundingClientRect(); const k = Math.floor(R() * 24); a.selL = k; a.sel = -1; } }
+    if (S.act === 5 && S.a5.ph === 1) { const r = document.querySelector('.tau input'); const v = S.a5.safe - 1.5 * R(); if (v > S.a5.tL + .3) { r.value = v; r.dispatchEvent(new Event('input')); } return; }
+    for (let i = 0; i < 3; i++) {
+      const F = [...document.querySelectorAll('.fiche.pret:not(.pris)')].filter(voit), B = [...document.querySelectorAll('#app .bt:not(.off)')].filter(b => voit(b) && !/tenir|av\b|vannes/.test(b.className)); const r = R(); if (F.length && r < .5) { tire(F).click(); SG.clics++; }
+      else if (B.length) { let b = tire(B); if (/tarif/.test(b.getAttribute('aria-label') || '')) { const c = G.acts[1].accept(S); b = document.querySelector('[aria-label="' + (c < .7 || R() < .2 ? 'Baisser' : 'Augmenter') + ' le tarif"]'); if (!b || c > .7 && c < .9 && R() < .8) continue; } const k = b.className + b.textContent.slice(0, 12); doigt(b, 'pointerdown'); doigt(b, 'pointerup'); b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); SG.clics++; }
+      const T = [...document.querySelectorAll('.tenir:not(.off)')].filter(voit); if (T.length && S.act === 5 && performance.now() - tenu > 1000) { tenu = performance.now(); const b = tire(T); doigt(b, 'pointerdown'); setTimeout(() => doigt(b, 'pointerup'), 900); SG.tenus++; }
+    }
+  }, 50);
+};
+J(async h => {
+  const p = await h.ouvrir({ n: 'singe', w: 390, h: 700 }); if (etat) await h.charger(p, etat); else { await p.click('#nuit button'); await h.attend(p, 800); } await p.evaluate(singe, [vit, gr]); const t0 = Date.now(); let k = 0, dern = '';
+  while (Date.now() - t0 < dur * 1000) { await h.attend(p, 5000); const s = await p.evaluate(() => { const S = G.S; return { t: Math.round(S.play), act: S.act, y: +S.y.toFixed(1), wh: S.wh, F: S.F, E: S.E, C: S.contrats, q: S.q.map(c => c.id), n: SG.clics, ph: S.act === 5 ? S.a5.ph : S.act === 4 ? S.a4.ph : 0, vis: G.visible().map(p => p.id).join(','), nan: Object.entries(S).filter(([k, v]) => typeof v === 'number' && !isFinite(v)).map(x => x[0]).join(), inc: S.act === 1 ? S.a1.incomeY : S.act === 2 ? S.a2.marge : 0, fini: S.fini, err: U.err, verr: V.err && V.err.message, fps: Math.round(V.fps), dom: document.querySelectorAll('*').length }; }); console.log(Math.round((Date.now() - t0) / 1000) + 's', JSON.stringify(s)); if (s.act + '' !== dern) { dern = s.act + ''; await h.photo(p, 'sg_' + gr + '_' + s.act); } if (s.fini) break; }
+  await h.photo(p, 'sg_' + gr + '_fin'); const S = await p.evaluate(() => JSON.stringify(G.S)); fs.writeFileSync(h.S + '/etats/sg_' + gr + '.json', S); console.log('cartes', await p.evaluate(() => Object.keys(SG.cartes).length));
+});

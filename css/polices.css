@@ -1,0 +1,10 @@
+/* Polices embarquées (sous-ensembles latins). OST : imprimés 1887 ; B612 : pupitres ; CP : machine à écrire ; PW : écriture d'école. */
+@font-face { font-family: 'OST'; src: url(../fonts/OST-R.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: 'OST'; src: url(../fonts/OST-I.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: block; }
+@font-face { font-family: 'OST'; src: url(../fonts/OST-B.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: 'B612'; src: url(../fonts/B612-R.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: 'B612'; src: url(../fonts/B612-B.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: 'B612M'; src: url(../fonts/B612M-R.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: 'CP'; src: url(../fonts/CP-R.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: 'CP'; src: url(../fonts/CP-B.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: 'PW'; src: url(../fonts/PW-R.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
